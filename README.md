@@ -3,15 +3,13 @@
 
 ## Student Information
 
-Please add the names and GitHub usernames of all group members, as of the time of project submission, to the table below.  If you have fewer than 5 members, you may delete the extra row(s).
-
 | #  | Full Name            | GitHub Username |
 | -- | -------------------- | --------------- |
-| 1  | first1 last1        | username1       |
-| 2  | first2 last2        | username2       |
-| 3  | first3 last3        | username3       |
-| 4  | first4 last4        | username4       |
-| 5  | first5 last5        | username5       |
+| 1  | Marian Waffle        | marianwaffle      |
+| 2  | Krishnan Uthayashangar       | KrishnanU15       |
+| 3  | Mohammed Abdulaziz        | Mohammed-abdulaziz      |
+| 4  | Marc Vasile        | Marc-V10       |
+| 5  | Dylan Sharon        | Dylan10101023       |
 
 ## Overview
 
@@ -31,42 +29,6 @@ To ensure that all groups cover a unique topic, we'll be using a [sign-up form](
 [A live spreadsheet of already picked topics](https://docs.google.com/spreadsheets/d/1cvQfTySUAv5CE8epgd44zD_N3v8XGVJFYgPewhKhY00) is available.  Be sure to check this spreadsheet before you choose your topic.  Topics are first come, first served.
 
 You can sign up your team now, and add your challenge topic at a later time.
-
-## Topic Ideas
-
-The following are some topic ideas that go beyond the course content:
-
-- binary exploitation for any platform other than x86/x64
-- reverse engineering for any platform other than x86/x64 and Android
-- game hacking
-- game anti-cheat
-- any active directory attack
-- any SMB attack
-- LDAP injection
-- command injection
-- ransomware and malware
-- LLM pentesting
-- privilege escalation in Linux, Windows, MacOS, BSD, or other
-- clickjacking
-- client side template injection
-- content security policy bypass
-- cross-origin resource sharing bypass
-- Java Web Tokens
-- XML external entity attacks
-- redis attacks
-- OAuth attacks
-- antivirus bypass
-- persistence
-- pivoting
-- attacking password managers
-- attacking encryption
-- hacking IoT devices and/or protocols
-- pentesting iOS apps and devices
-- content management systems (e.g. Wordpress, Drupal)
-
-Be sure to pick a topic where you know how to proceed.  You are expected to research the vulerability, and come up with ideas for the challenges, on your own.
-
-There are likely many other examples, so do not consider this a comprehensive list.  If you have a different idea, run it by the instructor.
 
 ## Detailed Requirements
 
