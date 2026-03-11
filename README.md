@@ -20,11 +20,11 @@ This project is created by using the loopinsighT1 insulin pump simulator (found 
 
 ## Setup
 
-To get started on attempting our challenges please do the following:
-1.
-2.
-3.
-4.
+To get started on attempting our challenges please do the following:  
+1.  
+2.  
+3.  
+4.  
 
 ## Challenge 1
 
