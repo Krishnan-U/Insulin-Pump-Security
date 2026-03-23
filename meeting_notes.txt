@@ -7,4 +7,4 @@ Tricking the glucose sensor
 scapy - library for working with bluetooth
 
 The insulin pump simulator we will be using:
-loopinsight1lt1.org
+loopinsight1(lt1.org)
