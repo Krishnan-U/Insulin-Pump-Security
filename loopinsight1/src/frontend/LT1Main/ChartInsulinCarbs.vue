@@ -155,7 +155,7 @@ export default defineComponent({
                                 const ctx = context.filter(
                                     (context_) => context_.datasetIndex <= 2)
                                 if (ctx.length === 0) return
-                                const t0: number = ctx[0].parsed.x
+                                const t0: number = ctx[0].parsed.x ?? 0
                                 const output = component.controllerOutput.filter(
                                     (entry: any) => entry.t.valueOf() === t0)
                                 if (output.length) {
@@ -204,7 +204,7 @@ export default defineComponent({
             datasets[3].data.push({ x: t.valueOf(), y: u.meal || NaN })
             datasets[4].data.push({ x: t.valueOf(), y: u.carbs || 0 })
             datasets[5].data.push({ x: t.valueOf(), y: u.exercise || 0 })
-            datasets[6].data.push({ x: t.valueOf(), y: (u.iir || 0) > 10 ? NaN : (u.iir || 0)  })
+            datasets[6].data.push({ x: t.valueOf(), y: ((u.iir ?? 0) > 10 ? NaN : (u.iir ?? 0)) as number })
         },
         update() {
             this.chart.update()

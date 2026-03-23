@@ -9,12 +9,12 @@ import { Point, ScriptableContext, ScriptableLineSegmentContext } from 'chart.js
 
 export function glucoseColorLine(ctx: ScriptableContext<"line">) {
     const value = <Point>ctx.dataset.data[ctx.dataIndex]
-    return glucoseColor(value?.y)
+    return glucoseColor(value?.y ?? 0)
 }
 
 export function glucoseColorLineSegment(ctx: ScriptableLineSegmentContext) {
-    const mn = Math.min(ctx.p0.parsed.y, ctx.p1.parsed.y)
-    const mx = Math.max(ctx.p0.parsed.y, ctx.p1.parsed.y)
+    const mn = Math.min(ctx.p0.parsed.y ?? 0, ctx.p1.parsed.y ?? 0)
+    const mx = Math.max(ctx.p0.parsed.y ?? 0, ctx.p1.parsed.y ?? 0)
 
     if (mn < 54)
         return glucoseColor(mn)
