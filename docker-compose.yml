@@ -1,0 +1,18 @@
+services:
+  attacker:
+    build: .
+    container_name: scapy-container
+    networks:
+      - insulin-net
+
+  loopinsight:
+    build: ./loopinsight1
+    container_name: insulin-pump-simulator
+    ports:
+      - "9000:8080"
+    networks:
+      - insulin-net
+
+networks:
+  insulin-net:
+    driver: bridge
