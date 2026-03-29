@@ -14,4 +14,4 @@ sim.setActuator(new Pump());
 
 console.log("Starting Simulation");
 
-sim.runSimulation();
+sim.runSimulation()

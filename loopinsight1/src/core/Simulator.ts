@@ -28,6 +28,8 @@ import Solver from '../types/Solver.js'
 import ControllerUnion from './ControllerUnion.js'
 import SolverRK1_2 from './solvers/SolverRK1_2.js'
 
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 /** Class that describes the main simulator. */
 export default class Simulator {
 
@@ -187,16 +189,16 @@ export default class Simulator {
 
     /**
      * Performs simulation.
-     * @returns{ SimulationResult[] }
+     * @returns{ Promise<SimulationResult[]> }
      */
-    runSimulation(): SimulationResult[] {
+    async runSimulation(): Promise<SimulationResult[]> {
 
         /** initial time of simulation */
         let t: Date = this.options.t0 ?? new Date(Date.now())
 
         /** stop time of simulation */
         const tmax: Date = this.options.tmax
-            ?? new Date(t.valueOf() + 1 * MS_PER_HOUR)
+            ?? new Date(t.valueOf() + 24 * MS_PER_HOUR)
 
         // reset simulationResults
         this.simulationResults = []
@@ -261,7 +263,7 @@ export default class Simulator {
                 const safeByte = Math.max(0, Math.min(255, wireValue));
                 const packet = Buffer.from([0x02, 0x35, 0x2A, safeByte]);
 
-                this.sensorTransmitter.send(packet, 9999, '127.0.0.1');
+                this.sensorTransmitter.send(packet, 9999, 'attacker');
             } catch (e) {
 
             }
@@ -322,6 +324,9 @@ export default class Simulator {
 
             // proceed one time step
             t = this._computeNextTime(t)
+
+            // pause for 2s before looping again
+            await sleep(2000)
 
         }
 
