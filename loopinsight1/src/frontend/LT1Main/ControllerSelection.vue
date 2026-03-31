@@ -59,7 +59,7 @@ export default defineComponent({
     data() {
         return {
             controllerProfiles: {} as ModuleProfileList,
-            selectedID: "MPC_Hovorka2004",
+            selectedID: "Oref0",
         }
     },
 
