@@ -2,6 +2,10 @@ services:
   attacker:
     build: .
     container_name: scapy-container
+    tty: true
+    command: sleep infinity
+    volumes: 
+      - ./exploit_scripts:/exploit_scripts
     networks:
       - insulin-net
 
@@ -10,6 +14,7 @@ services:
     container_name: insulin-pump-simulator
     ports:
       - "9000:8080"
+    command: npm run simulate
     networks:
       - insulin-net
 
