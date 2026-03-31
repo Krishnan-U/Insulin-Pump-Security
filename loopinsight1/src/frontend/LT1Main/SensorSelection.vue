@@ -75,7 +75,7 @@ export default defineComponent({
             :type="'sensor'"
             :modelInfo="modelInfo"
             :modelImports="modelImports"
-            :defaultModel="'Breton2008'"
+            :defaultModel="'Vettoretti2019'"
             @valueChanged="(args) => $emit('valueChanged', args)"
         />
     </AccordionBox>
