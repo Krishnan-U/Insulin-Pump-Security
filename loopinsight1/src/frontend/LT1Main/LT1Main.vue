@@ -211,38 +211,22 @@ export default defineComponent({
 
 <template>
     <div class="lt1-container">
-        <div class="box lt1-controls">
-            <h2>{{ $t("settings") }}</h2>
+        <div style="display:none;">
             <ControllerSelection @controllerChanged="controllerChanged" 
                 :patientProfile="patientProfile" ref="controller" />
             <SensorSelection @valueChanged="sensorChanged" />
             <ActuatorSelection @valueChanged="actuatorChanged" />
             <VirtualPatientSelection @patientChanged="patientChanged" />
-            <MealTable v-if='options.t0' :t0="options.t0" @mealsChanged="mealsChanged" ref="meals" />
-            <ExerciseTable v-if='options.t0' :t0="options.t0" @exercisesChanged="exercisesChanged" />
+            <MealTable v-if="options.t0" :t0="options.t0" @mealsChanged="mealsChanged" ref="meals" />
+            <ExerciseTable v-if="options.t0" :t0="options.t0" @exercisesChanged="exercisesChanged" />
             <SimulationOptionsConfig @valueChanged="optionsChanged" ref="options" />
-            <div style="text-align:center;">
-                <input type="button" id="startbutton" :value="$t('run')" @click="run" v-tooltip="{
-                    global: true,
-                    theme: {
-                        placement: 'bottom',
-                        width: 'fit-content',
-                        padding: '2rem'
-                    },
-                }">
-                <br />
-                <div style="font-size: 0.8em;">
-                    {{ $t("shortcut") }}
-                </div>
-            </div>
         </div>
-        <div class="box lt1-results">
+
+        <div class="box lt1-results" style="width: 100%;">
             <h2>{{ $t("results") }}</h2>
             <ChartGlucose ref="chartGlucose" />
             <ChartInsulinCarbs ref="chartInsulinCarbs" @selectLog="controllerDataHover" />
             <ChartControllerOutput ref="chartControllerOutput" />
-            <ChartSignals ref="chartSignals" />
-            <ChartAGP ref="chartAGP" />
         </div>
     </div>
 </template>
