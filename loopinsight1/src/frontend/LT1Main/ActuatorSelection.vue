@@ -50,6 +50,13 @@ export default defineComponent({
         }
     },
 
+    mounted() {
+        const medtronic = this.deviceInfo["M670G"]
+        if (medtronic) {
+            this.deviceChanged(medtronic)
+        }
+    },
+
     methods: {
         getModule(): Actuator {
             const moduleConfig = <InstanceType<typeof ModuleConfig>>
