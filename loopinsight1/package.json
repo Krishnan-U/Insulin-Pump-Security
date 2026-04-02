@@ -20,7 +20,10 @@
     "floating-vue": "^5.2.2",
     "oref0": "^0.7.1",
     "save-dev": "^0.0.1-security",
-    "use-resize-observer": "^9.1.0"
+    "use-resize-observer": "^9.1.0",
+    "socket.io": "^4.7.0",
+    "socket.io-client": "^4.7.0",
+    "tsx": "^4.7.0"
   },
   "devDependencies": {
     "@intlify/vue-i18n-loader": "^4.2.0",

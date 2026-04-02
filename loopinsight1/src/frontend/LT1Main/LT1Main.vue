@@ -6,6 +6,7 @@
  * See https://lt1.org for further information.
  */
 
+import { io } from 'socket.io-client'
 import { defineComponent, toRaw } from 'vue'
 import { defaults } from 'chart.js'
 import ControllerSelection from './ControllerSelection.vue'
@@ -27,11 +28,11 @@ import Sensor from '../../types/Sensor.js'
 import Actuator from '../../types/Actuator.js'
 import Exercise from '../../types/Exercise.js'
 import Meal from '../../types/Meal.js'
-import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
+// import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
 
 
 // prepare simulator
-const sim = new Simulator()
+// const sim = new Simulator()
 
 export default defineComponent({
 
@@ -69,13 +70,13 @@ export default defineComponent({
         ChartSignals,
     },
 
-    created() {
-        window.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.key == 'Enter') {
-                this.run()
-            }
-        })
-    },
+    //created() {
+    //    window.addEventListener('keydown', (e) => {
+    //        if (e.ctrlKey && e.key == 'Enter') {
+    //            this.run()
+    //        }
+    //    })
+    //},
 
     data() {
         return {
@@ -86,38 +87,50 @@ export default defineComponent({
             actuator: {} as Actuator,
             meals: [] as Meal[],
             exerciseUnits: [] as Exercise[],
-            options: {} as SimulatorOptions,
+            options: {} as any, // SimulatorOptions,
+            liveResults: [] as SimulationResult[]
         }
     },
 
     async mounted() {
-        // wait until all elements of simulation have been initialized
-        const isEmpty = (o: any) => (typeof o.update !== "function")
-        while (isEmpty(this.getPatient()) || isEmpty(this.getController()) ||
-            isEmpty(this.getSensor()) || isEmpty(this.getActuator())) {
-            await new Promise(r => setTimeout(r, 10))
-        }
-        // run simulation to populate graphs
-        this.run()
+        console.log("Connecting to Backend Bridge...")
+        const socket = io("http://localhost:3000")
+
+        socket.on("connect", () => {
+            console.log("Connected to GUI!")
+        });
+
+        socket.on("PUMP_STATE", (data: any) => {
+            const resultPoint: SimulationResult = {
+                t: new Date(data.timestamp), // Time
+                y: { Gp: data.glucose }, 
+                s: { CGM: data.glucose },   // The Chart component looks for y.CGM
+                x: {}, u: {}, c: {}, a: {} 
+            };
+            this.liveResults.push(resultPoint)
+            this.propagateSimulationResults(this.liveResults)
+        });
     },
 
     methods: {
         run(): void {
             this.resetCharts()
-            console.log("start simulation")
+            this.resetCharts()
+            this.liveResults = []
+            console.log("Charts cleared, waiting for data")
 
-            sim.setPatient(this.getPatient())
-            sim.setController(this.getController())
-            sim.setMeals(this.getMeals())
-            sim.setExerciseUnits(this.getExerciseUnits())
-            sim.setOptions(this.getOptions())
-            sim.setSensor(this.getSensor())
-            sim.setActuator(this.getActuator())
-            sim.runSimulation()
+            // sim.setPatient(this.getPatient())
+            // sim.setController(this.getController())
+            // sim.setMeals(this.getMeals())
+            // sim.setExerciseUnits(this.getExerciseUnits())
+            // sim.setOptions(this.getOptions())
+            // sim.setSensor(this.getSensor())
+            // sim.setActuator(this.getActuator())
+            // sim.runSimulation()
 
             // propagate results to charts
-            const results = sim.getSimulationResults()
-            this.propagateSimulationResults(results)
+            //const results = sim.getSimulationResults()
+            //this.propagateSimulationResults(results)
         },
         getController(): Controller {
             return <Controller>toRaw(this.controller)
@@ -178,7 +191,7 @@ export default defineComponent({
         exercisesChanged(newExercises: Exercise[]) {
             this.exerciseUnits = newExercises
         },
-        optionsChanged(newOptions: SimulatorOptions) {
+        optionsChanged(newOptions: any) {
             if (typeof newOptions !== "undefined") {
                 console.log("Options changed")
                 this.options = newOptions
