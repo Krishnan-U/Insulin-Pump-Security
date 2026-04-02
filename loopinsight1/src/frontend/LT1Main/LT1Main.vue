@@ -102,7 +102,7 @@ export default defineComponent({
     },
 
     methods: {
-        run(): void {
+        async run(): Promise<void> {
             this.resetCharts()
             console.log("start simulation")
 
@@ -114,6 +114,7 @@ export default defineComponent({
             sim.setSensor(this.getSensor())
             sim.setActuator(this.getActuator())
             sim.runSimulation()
+            await sim.runSimulation() 
 
             // propagate results to charts
             const results = sim.getSimulationResults()
@@ -220,6 +221,10 @@ export default defineComponent({
             <MealTable v-if="options.t0" :t0="options.t0" @mealsChanged="mealsChanged" ref="meals" />
             <ExerciseTable v-if="options.t0" :t0="options.t0" @exercisesChanged="exercisesChanged" />
             <SimulationOptionsConfig @valueChanged="optionsChanged" ref="options" />
+        </div>
+
+        <div style="text-align:center; margin: 1rem;">
+            <input type="button" :value="$t('run')" @click="run" />
         </div>
 
         <div class="box lt1-results" style="width: 100%;">
