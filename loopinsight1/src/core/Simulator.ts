@@ -227,6 +227,10 @@ export default class Simulator {
         // initialize actuator
         this.actuator.reset?.(t, seed + 3, this.solver)
 
+        if (this.actuator) {
+            (this.actuator as any).basalRate = 0.1;
+        }
+        
         // initialize patient model
         this.patient.reset?.(t, seed + 4, this.solver)
 
@@ -347,7 +351,7 @@ export default class Simulator {
             t = this._computeNextTime(t)
 
             // pause for 2s before looping again
-            await sleep(2000)
+            await sleep(10000)
 
         }
 

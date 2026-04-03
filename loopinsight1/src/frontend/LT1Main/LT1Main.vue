@@ -103,6 +103,14 @@ export default defineComponent({
         socket.off("PUMP_DATA");
         socket.on("PUMP_DATA", (data: any) => {
             const currentGlucose = Number(data.glucose);
+            const newTimestamp = data.timestamp;
+
+            if (this.liveResults.length > 0 && 
+                newTimestamp < this.liveResults[this.liveResults.length - 1].t.valueOf()) {
+                    console.log("Clearing chart");
+                    this.liveResults = [];
+                    (this.$refs.chartGlucose as any).reset();
+                }
 
             console.log(`Frontend caught glucose value: ${currentGlucose} mg/dL`);
 

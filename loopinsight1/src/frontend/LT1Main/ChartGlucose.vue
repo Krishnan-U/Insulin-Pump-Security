@@ -145,8 +145,11 @@ export default defineComponent({
         setSimulationResults(results: SimulationResult[]) {
             if (!this.chart) return;
 
+            this.chart.data.datasets[this.currentDatasetID - 1].data = [];
+            this.chart.data.datasets[this.currentDatasetID].data = [];
+
             results.forEach(record => this._pushRecord(record));
-            this.chart.update();
+            this.chart.update('none');
 
             /* for (const result of results) {
                 this._pushRecord(result)
@@ -163,7 +166,7 @@ export default defineComponent({
                 this.reset();
                 return;
             }
-            
+
             // add to glucose plot (most recent simulation)
             datasets[this.currentDatasetID - 1].data
                 .push({ x: result.t.valueOf(), y: result.y.Gp })
