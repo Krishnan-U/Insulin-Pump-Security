@@ -100,15 +100,27 @@ export default defineComponent({
             console.log("Connected to GUI!")
         });
 
-        socket.on("PUMP_STATE", (data: any) => {
+        socket.off("PUMP_DATA");
+        socket.on("PUMP_DATA", (data: any) => {
+            const currentGlucose = Number(data.glucose);
+
+            console.log(`Frontend caught glucose value: ${currentGlucose} mg/dL`);
+
             const resultPoint: SimulationResult = {
                 t: new Date(data.timestamp), // Time
-                y: { Gp: data.glucose }, 
-                s: { CGM: data.glucose },   // The Chart component looks for y.CGM
+                y: { 
+                    Gp: currentGlucose, 
+                    CGM: currentGlucose
+                 }, 
+                s: { CGM: currentGlucose },   // The Chart component looks for y.CGM
                 x: {}, u: {}, c: {}, a: {} 
             };
             this.liveResults.push(resultPoint)
-            this.propagateSimulationResults(this.liveResults)
+
+            this.liveResults = [...this.liveResults];
+            if (this.$refs.chartGlucose) {
+                this.propagateSimulationResults(this.liveResults);
+            }
         });
     },
 
@@ -203,9 +215,21 @@ export default defineComponent({
             }
         },
         propagateSimulationResults(simResults: SimulationResult[]) {
-            for (const chart in this.$refs) {
-                (<any>this.$refs[chart]).setSimulationResults?.(simResults) 
+
+            const chartGlucose = this.$refs.chartGlucose as any; 
+
+            if (chartGlucose && typeof chartGlucose.setSimulationResults === 'function') {
+                chartGlucose.setSimulationResults(simResults);
             }
+
+            const chartInsulinCarbs = this.$refs.chartInsulinCarbs as any;
+            if (chartInsulinCarbs && typeof chartInsulinCarbs.setSimulationResults === 'function') {
+                chartInsulinCarbs.setSimulationResults(simResults);
+            }
+
+            /* for (const chart in this.$refs) {
+                (<any>this.$refs[chart]).setSimulationResults?.(simResults) 
+            } */
         },
         /** callback when mouse hovers over medication chart */
         controllerDataHover(t0: Date, data: Object): void {
@@ -237,7 +261,7 @@ export default defineComponent({
 
         <div class="box lt1-results" style="width: 100%;">
             <h2>{{ $t("results") }}</h2>
-            <ChartGlucose ref="chartGlucose" />
+            <ChartGlucose ref="chartGlucose" :results="liveResults" />
             <ChartInsulinCarbs ref="chartInsulinCarbs" @selectLog="controllerDataHover" />
             <ChartControllerOutput ref="chartControllerOutput" />
         </div>
