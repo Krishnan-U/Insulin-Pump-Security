@@ -5,8 +5,6 @@
  * See https://lt1.org for further information.
  */
 
-import * as dgram from 'dgram';
-
 import InvalidResultError from '../common/errors/InvalidResultError.js'
 import Actuator from '../types/Actuator.js'
 import Controller from '../types/Controller.js'
@@ -60,30 +58,6 @@ export default class Simulator {
     protected callback: (r: SimulationResult) => void = () => {}
     /** ode solver */
     protected solver: Solver = new SolverRK1_2()
-
-
-    /** create a new simulator instance */
-    public constructor() {
-        // VULNERABILITY
-        try { 
-            // initialize transmitter for sensor
-            this.sensorTransmitter = dgram.createSocket('udp4')
-
-            // Initialize pump reciever
-            const pumpReceiver = dgram.createSocket('udp4')
-
-            pumpReceiver.on('message', (msg: any) => {
-                this.lastRadioGlucose = msg[3] / 10;
-            });
-
-            pumpReceiver.bind(9999);
-
-
-        } catch (error) {
-
-        }
-    
-    }
 
     /**
      * Set virtual patient model
