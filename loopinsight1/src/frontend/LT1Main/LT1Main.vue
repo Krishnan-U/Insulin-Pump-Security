@@ -28,7 +28,7 @@ import Sensor from '../../types/Sensor.js'
 import Actuator from '../../types/Actuator.js'
 import Exercise from '../../types/Exercise.js'
 import Meal from '../../types/Meal.js'
-import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
+//import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
 import createUvaPadova from '../../core/models/UvaPadova_T1DMS.js'
 import Vettoretti2019 from '../../core/sensors/Vettoretti2019.js'
 import StaticInsulinPump from '../../core/actuators/StaticInsulinPump.js'
@@ -109,6 +109,10 @@ export default defineComponent({
     },
 
     async mounted() {
+        const urlParams = new URLSearchParams(window.location.search)
+        const level = parseInt(urlParams.get('level') || '1') as 1 | 2 | 3
+        console.log(`[CTF] Challenge Level: ${level}`)
+
         console.log("Connecting to Backend Bridge...")
         const socket = io("http://localhost:3000")
 

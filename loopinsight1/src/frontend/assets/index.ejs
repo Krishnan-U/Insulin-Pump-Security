@@ -2,26 +2,35 @@
 <html>
 	<head>
 		<meta charset="UTF-8" />
-		<title>LT1 - Diabetes Simulation</title>
+		<title>Insulin Pump Security Challenge</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="author" content="Heiko Peuscher" />
 		<style>
-			@import url('https://fonts.googleapis.com/css2?family=ABeeZee&display=swap');
-            body {
-                font-family: ABeeZee;
-                overflow-y: scroll;
-            }
+			body { font-family: ABeeZee; background: #f5f5f5; text-align: center; }
+			.levels { display: flex; justify-content: center; gap: 20px; padding: 20px; flex-wrap: wrap; }
+			.level-card { background: white; border-radius: 8px; padding: 24px; width: 220px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-decoration: none; color: inherit; display: block; }
+			.level-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+			.level-1 { border-top: 4px solid #28a745; }
+			.level-2 { border-top: 4px solid #ffc107; }
+			.level-3 { border-top: 4px solid #dc3545; }
 		</style>
-        <link rel="stylesheet" href="./styles/LT1style.css" />
-    </head>
-	<body>
-		<p style="text-align:center;">
-			<a href="https://lt1.org/" target="_blank">
-				<img alt="LoopInsighT1 Logo" 
-					src="./images/LT1_logo.png" height="85">
-			</a>
-		</p>
-		<hr/>
-		<%= entrypoints %>
-	</body>
+
+		<body>
+			<img src="./images/LT1_logo.png" height="85" alt="LT1"><hr/>
+			<p>Insulin Pump Security Challenge — Choose your difficulty</p>
+			<div class="levels">
+				<a class="level-card level-1" href="./LT1Main.html?level=1">
+					<h2>Level 1 — Easy</h2>
+					<p>Raw UDP, no safeguards. Inject a false glucose reading using Scapy.</p>
+				</a>
+				<a class="level-card level-2" href="./LT1Main.html?level=2">
+					<h2>Level 2 — Medium</h2>
+					<p>XOR checksum validation. Craft a valid packet with correct checksum.</p>
+				</a>
+				<a class="level-card level-3" href="./LT1Main.html?level=3">
+					<h2>Level 3 — Hard</h2>
+					<p>Temp</p>
+				</a>
+			</div>
+		</body>
+	</head>	
 </html>
