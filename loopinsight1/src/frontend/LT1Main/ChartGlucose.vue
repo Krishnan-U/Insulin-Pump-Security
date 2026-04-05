@@ -6,10 +6,10 @@
  * See https://lt1.org for further information.
  */
 
-import { ChartDataset, Point } from 'chart.js'
-import Chart from 'chart.js/auto'
+import { Chart, registerables, TimeScale, ChartDataset, Point } from 'chart.js'
+//import Chart from 'chart.js/auto'
 import 'chartjs-adapter-luxon'
-import { defineComponent } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 import { BGPrediction, ControllerInternals } from '../../types/Controller.js'
 import { SimulationResult } from '../../types/SimulationResult.js'
 import {
@@ -17,6 +17,8 @@ import {
     glucoseColorLineSegment
 } from '../util/ChartGlucoseColor.js'
 import AccordionBox from './AccordionBox.vue'
+
+Chart.register(...registerables, TimeScale);
 
 export default defineComponent({
     components: {
@@ -39,69 +41,89 @@ export default defineComponent({
         },
     },
     mounted() {
-        const id = this.canvasid
-        const canvas = document.getElementById(id) as HTMLCanvasElement
-        const ctx = canvas.getContext('2d')!
-        this.chart = new Chart(ctx, {
-            type: "line",
-            data: {
-                datasets: [
-                    <ChartDataset>{
-                        type: "line",
-                        label: this.$t("prediction"),
-                        data: [],
-                        borderColor: 'rgb(0,0,0,1)',
-                        borderDash: [10, 2],
-                        borderWidth: 1,
-                        spanGaps: true
+        this.$nextTick(() => {
+            const id = this.canvasid
+            const canvas = document.getElementById(id) as HTMLCanvasElement
+            
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d')!
+            
+            try {
+                this.chart = new Chart(ctx, {
+                    type: "line",
+                    data: {
+                        datasets: [
+                            <ChartDataset>{
+                                type: "line",
+                                label: this.$t("prediction"),
+                                data: [],
+                                borderColor: 'rgb(0,0,0,1)',
+                                borderDash: [10, 2],
+                                borderWidth: 1,
+                                spanGaps: true
+                            },
+                            <ChartDataset>{
+                                type: "line",
+                                label: "Glucose",
+                                data: [],
+                                borderColor: 'rgb(0,100,255,1)',
+                                borderDash: [10, 2],
+                                borderWidth: 1,
+                                spanGaps: true
+                            },
+                        ],
                     },
-                    <ChartDataset>{
-                        type: "line",
-                        label: "Glucose",
-                        data: [],
-                        borderColor: 'rgb(0,100,255,1)',
-                        borderDash: [10, 2],
-                        borderWidth: 1,
-                        spanGaps: true
-                    },
-                ],
-            },
-            options: {
-                layout: {
-                    padding: { right: 20 },
-                },
-                scales: {
-                    x: {
-                        type: "time",   
-                        offset: false,
-                        time: {
-                            displayFormats: {
-                                hour: 'HH:mm'
-                            }
+                    options: {
+                        layout: {
+                            padding: { right: 20 },
+                        },
+                        scales: {
+                            x: {
+                                type: "linear",   
+                                offset: false,
+                                ticks: {
+                                    callback: function(value){
+                                        const date = new Date(value);
+                                        const hours = date.getHours().toString().padStart(2, '0');
+                                        const minutes = date.getMinutes().toString().padStart(2, '0');
+
+                                        return hours + ':' + minutes;
+                                    }
+                                },
+                            },
+                            y: {
+                                type: "linear",
+                                title: { display: true, text: "mg/dl" },
+                                ticks: { stepSize: 20 },
+                                min: 40,
+                                suggestedMax: 200,
+                            },
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    // no legend for controller prediction
+                                    filter: (item) => (item.datasetIndex || 0) > 0
+                                }
+                            },
                         },
                     },
-                    y: {
-                        type: "linear",
-                        title: { display: true, text: "mg/dl" },
-                        ticks: { stepSize: 20 },
-                        min: 40,
-                        suggestedMax: 200,
-                    },
-                },
-                plugins: {
-                    legend: {
-                        labels: {
-                            // no legend for controller prediction
-                            filter: (item) => (item.datasetIndex || 0) > 0
-                        }
-                    },
-                },
-            },
-        })
-        this.reset();
+                });
+                
+                this.reset();
+
+            } catch (e) {
+                console.error("Failed to build Chart:", e);
+            }       
+        });     
     },
     methods: {
         reset() {
+            if(!this.chart || !this.chart.data || !this.chart.data.datasets){
+                return;
+            }
+
             const chartGlucose = this.chart
             let datasets = chartGlucose.data.datasets
             // remove prediction data
@@ -124,7 +146,7 @@ export default defineComponent({
             datasets.push({
                 type: "line",
                 label: `#${id}: ` + this.$t("actual"),
-                tension: 0.5,
+                tension: 0,
                 data: [],
                 segment: {
                     borderColor: glucoseColorLineSegment
@@ -143,10 +165,11 @@ export default defineComponent({
             this.currentDatasetID = datasets.length - 1
         },
         setSimulationResults(results: SimulationResult[]) {
-            if (!this.chart) return;
+            if (!this.chart || !this.chart.data || !this.chart.data.datasets) return;
 
-            this.chart.data.datasets[this.currentDatasetID - 1].data = [];
-            this.chart.data.datasets[this.currentDatasetID].data = [];
+            const datasets = this.chart.data.datasets
+            if (datasets[this.currentDatasetID - 1]) datasets[this.currentDatasetID - 1].data = [];
+            if (datasets[this.currentDatasetID]) datasets[this.currentDatasetID].data = [];
 
             results.forEach(record => this._pushRecord(record));
             this.chart.update('none');
@@ -157,14 +180,14 @@ export default defineComponent({
             this.update() */
         },
         _pushRecord(result: SimulationResult) {
-            if (!this.chart?.data?.datasets) return;
+            if (!this.chart || !this.chart.data || !this.chart.data.datasets) return;
 
             const datasets = this.chart.data.datasets
             const id = this.currentDatasetID;
 
             if (!datasets[id]) {
                 this.reset();
-                return;
+                if (!datasets[id]) return;
             }
 
             // add to glucose plot (most recent simulation)

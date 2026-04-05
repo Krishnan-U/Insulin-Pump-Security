@@ -33,8 +33,7 @@ export default class Simulator {
 
     /** VULNERABILITY: last glucose value  */
     public lastRadioGlucose: number | null = null
-    /** VULNERABILITY: UDP client */
-    protected sensorTransmitter: any;
+   
     /** holds websocket callback */
     private onDataCallback: ((data:any) => void) | null = null;
 
@@ -242,34 +241,22 @@ export default class Simulator {
             // update sensor
             s = this.sensor.update(t, y)
 
-            // CREATE VULNERABILITY
-            // BROADCAST GLUCOSE VALUE VIA UDP
-            try { 
-                const wireValue = Math.round(s.CGM || 0);
-
-                const safeByte = Math.max(0, Math.min(255, wireValue));
-                const packet = Buffer.from([
-                    0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,  // pump's MAC address
-                    0x2A, 0x18,   // BLE GLUCOSE UUID
-                    safeByte      
-                ]);
-
-                this.sensorTransmitter.send(packet, 9999, 'attacker');
-
-                // send the data to the GUI via websocket
-                if (this.onDataCallback) {
-                    this.onDataCallback({
-                        timestamp: t,
-                        glucose: wireValue
-                    });
-                }
-            } catch (e) {
-                console.error("Broadcast failed:", e);
-            }
-
             // OVERWRITE SENSOR DATA WITH RECEIVED DATA
             if (this.lastRadioGlucose !== null) {
                 s.CGM = this.lastRadioGlucose;
+            }
+
+            // BROADCAST GLUCOSE VALUE 
+            const wireValue = Math.round(s.CGM || 0);
+
+            if (this.onDataCallback) {
+                this.onDataCallback({
+                    timestamp: t,
+                    glucose: wireValue
+                });
+            }
+
+            if (this.lastRadioGlucose !==  null) {
                 this.lastRadioGlucose = null;
             }
 

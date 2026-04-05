@@ -66,8 +66,8 @@ pumpReceiver.on('message', (msg: Buffer) => {
         console.warn(`[CTF L${currentLevel}] Rejected: ${result.reason}`)
     }
 })
-pumpReceiver.bind(9999, () => {
-    console.log('[CTF] UDP receiver listening on port 9999')
+pumpReceiver.bind(9999, "0.0.0.0", () => {
+    console.log('[CTF] UDP receiver listening on port 0.0.0.0:9999')
 })
 
 const sim = new Simulator();
@@ -100,6 +100,8 @@ sim.onData((data) => {
     io.emit("PUMP_DATA", data)
 })
 
+let simRunning = false;
+
 io.on("connection", (socket: Socket) => {
 console.log("GUI connected via WebSocket")
 
@@ -109,12 +111,19 @@ console.log("GUI connected via WebSocket")
         console.log(`[CTF] Level set to ${currentLevel}`)
     })
 
-    console.log("Starting simulation")
-    try {
-        sim.runSimulation()
-    } catch (e) {
-        console.error("Simulation crashed", e)
+    if (!simRunning) {
+        console.log("Starting simulation")
+        simRunning = true
+        try {
+            sim.runSimulation()
+        } catch (e) {
+            console.error("Simulation crashed", e)
+            simRunning = false
+        }
+    } else {
+        console.log("GUI reconnected, simulation already running.")
     }
+        
 })
 
 httpServer.listen(3000, "0.0.0.0", () => {
