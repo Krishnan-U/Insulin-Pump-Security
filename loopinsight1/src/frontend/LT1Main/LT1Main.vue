@@ -6,6 +6,7 @@
  * See https://lt1.org for further information.
  */
 
+import { io } from 'socket.io-client'
 import { defineComponent, toRaw } from 'vue'
 import { defaults } from 'chart.js'
 import ControllerSelection from './ControllerSelection.vue'
@@ -35,7 +36,7 @@ import Oref0 from '../../core/controllers/Oref0.js'
 
 
 // prepare simulator
-const sim = new Simulator()
+// const sim = new Simulator()
 
 export default defineComponent({
 
@@ -73,13 +74,13 @@ export default defineComponent({
         ChartSignals,
     },
 
-    created() {
-        window.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.key == 'Enter') {
-                this.run()
-            }
-        })
-    },
+    //created() {
+    //    window.addEventListener('keydown', (e) => {
+    //        if (e.ctrlKey && e.key == 'Enter') {
+    //            this.run()
+    //        }
+    //    })
+    //},
 
     data() {
         const pump = new StaticInsulinPump()
@@ -102,41 +103,71 @@ export default defineComponent({
             actuator: pump as Actuator,                    // Medtronic M670G
             meals: [] as Meal[],
             exerciseUnits: [] as Exercise[],
-            options: {} as SimulatorOptions,
+            options: {} as any, // SimulatorOptions,
+            liveResults: [] as SimulationResult[]
         }
     },
 
     async mounted() {
-        // wait until all elements of simulation have been initialized
-        const isEmpty = (o: any) => (typeof o.update !== "function")
-        while (isEmpty(this.getPatient()) || isEmpty(this.getController()) ||
-            isEmpty(this.getSensor()) || isEmpty(this.getActuator())) {
-            await new Promise(r => setTimeout(r, 10))
-        }
-        // run simulation to populate graphs
-        this.run()
+        console.log("Connecting to Backend Bridge...")
+        const socket = io("http://localhost:3000")
+
+        socket.on("connect", () => {
+            console.log("Connected to GUI!")
+        });
+
+        socket.off("PUMP_DATA");
+        socket.on("PUMP_DATA", (data: any) => {
+            const currentGlucose = Number(data.glucose);
+            const newTimestamp = data.timestamp;
+
+            if (this.liveResults.length > 0 && 
+                newTimestamp < this.liveResults[this.liveResults.length - 1].t.valueOf()) {
+                    console.log("Clearing chart");
+                    this.liveResults = [];
+                    (this.$refs.chartGlucose as any).reset();
+                }
+
+            console.log(`Frontend caught glucose value: ${currentGlucose} mg/dL`);
+
+            const resultPoint: SimulationResult = {
+                t: new Date(data.timestamp), // Time
+                y: { 
+                    Gp: currentGlucose, 
+                    CGM: currentGlucose
+                 }, 
+                s: { CGM: currentGlucose },   // The Chart component looks for y.CGM
+                x: {}, u: {}, c: {}, a: {} 
+            };
+            this.liveResults.push(resultPoint)
+
+            this.liveResults = [...this.liveResults];
+            if (this.$refs.chartGlucose) {
+                this.propagateSimulationResults(this.liveResults);
+            }
+        });
     },
 
     methods: {
         async run(): Promise<void> {
             await this.$nextTick() 
             this.resetCharts()
-            console.log("start simulation")
+            this.resetCharts()
+            this.liveResults = []
+            console.log("Charts cleared, waiting for data")
 
-            sim.setPatient(this.getPatient())
-            sim.setController(this.getController())
-            sim.setMeals(this.getMeals())
-            sim.setExerciseUnits(this.getExerciseUnits())
-            sim.setOptions(this.getOptions())
-            sim.setSensor(this.getSensor())
-            sim.setActuator(this.getActuator())
-            sim.runSimulation()
-            await sim.runSimulation() 
+            // sim.setPatient(this.getPatient())
+            // sim.setController(this.getController())
+            // sim.setMeals(this.getMeals())
+            // sim.setExerciseUnits(this.getExerciseUnits())
+            // sim.setOptions(this.getOptions())
+            // sim.setSensor(this.getSensor())
+            // sim.setActuator(this.getActuator())
+            // sim.runSimulation()
 
             // propagate results to charts
-            await sim.runSimulation()
-            const results = sim.getSimulationResults()
-            this.propagateSimulationResults(results)
+            //const results = sim.getSimulationResults()
+            //this.propagateSimulationResults(results)
         },
         getController(): Controller {
             return <Controller>toRaw(this.controller)
@@ -197,7 +228,7 @@ export default defineComponent({
         exercisesChanged(newExercises: Exercise[]) {
             this.exerciseUnits = newExercises
         },
-        optionsChanged(newOptions: SimulatorOptions) {
+        optionsChanged(newOptions: any) {
             if (typeof newOptions !== "undefined") {
                 console.log("Options changed")
                 this.options = newOptions
@@ -213,13 +244,21 @@ export default defineComponent({
             }
         },
         propagateSimulationResults(simResults: SimulationResult[]) {
-            for (const chart in this.$refs) {
-                try {
-                    (<any>this.$refs[chart]).setSimulationResults?.(simResults)
-                } catch (e) {
-                    console.warn(`Could not set results on ${chart}`, e)
-                }
+
+            const chartGlucose = this.$refs.chartGlucose as any; 
+
+            if (chartGlucose && typeof chartGlucose.setSimulationResults === 'function') {
+                chartGlucose.setSimulationResults(simResults);
             }
+
+            const chartInsulinCarbs = this.$refs.chartInsulinCarbs as any;
+            if (chartInsulinCarbs && typeof chartInsulinCarbs.setSimulationResults === 'function') {
+                chartInsulinCarbs.setSimulationResults(simResults);
+            }
+
+            /* for (const chart in this.$refs) {
+                (<any>this.$refs[chart]).setSimulationResults?.(simResults) 
+            } */
         },
         /** callback when mouse hovers over medication chart */
         controllerDataHover(t0: Date, data: Object): void {
@@ -255,7 +294,7 @@ export default defineComponent({
 
         <div class="box lt1-results" style="width: 100%;">
             <h2>{{ $t("results") }}</h2>
-            <ChartGlucose ref="chartGlucose" />
+            <ChartGlucose ref="chartGlucose" :results="liveResults" />
             <ChartInsulinCarbs ref="chartInsulinCarbs" @selectLog="controllerDataHover" />
             <ChartControllerOutput ref="chartControllerOutput" />
         </div>

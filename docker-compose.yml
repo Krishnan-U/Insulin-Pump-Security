@@ -8,15 +8,40 @@ services:
       - ./exploit_scripts:/exploit_scripts
     networks:
       - insulin-net
+    cap_add:
+      - NET_ADMIN
 
+  # backend
   loopinsight:
-    build: ./loopinsight1
+    build:
+      context: ./loopinsight1
+      dockerfile: Dockerfile.backend
     container_name: insulin-pump-simulator
+    volumes: 
+      - ./loopinsight1:/app
+      - /app/node_modules
     ports:
-      - "9000:8080"
-    command: npm run simulate
+      - "3000:3000"
+      - "9000:9000/udp"
+    command: npx tsx src/backend-server.ts
     networks:
       - insulin-net
+
+  frontend: 
+    build: 
+      context: ./loopinsight1
+      dockerfile: Dockerfile.frontend
+    container_name: loopinsight-gui
+    volumes:
+      - ./loopinsight1:/app
+      - /app/node_modules
+    ports: 
+      - "8080:8080"
+    command: npm run serve
+    networks: 
+      - insulin-net
+    depends_on:
+      - loopinsight
 
 networks:
   insulin-net:

@@ -49,7 +49,17 @@ export default defineComponent({
                     <ChartDataset>{
                         type: "line",
                         label: this.$t("prediction"),
+                        data: [],
                         borderColor: 'rgb(0,0,0,1)',
+                        borderDash: [10, 2],
+                        borderWidth: 1,
+                        spanGaps: true
+                    },
+                    <ChartDataset>{
+                        type: "line",
+                        label: "Glucose",
+                        data: [],
+                        borderColor: 'rgb(0,100,255,1)',
                         borderDash: [10, 2],
                         borderWidth: 1,
                         spanGaps: true
@@ -88,6 +98,7 @@ export default defineComponent({
                 },
             },
         })
+        this.reset();
     },
     methods: {
         reset() {
@@ -132,13 +143,30 @@ export default defineComponent({
             this.currentDatasetID = datasets.length - 1
         },
         setSimulationResults(results: SimulationResult[]) {
-            for (const result of results) {
+            if (!this.chart) return;
+
+            this.chart.data.datasets[this.currentDatasetID - 1].data = [];
+            this.chart.data.datasets[this.currentDatasetID].data = [];
+
+            results.forEach(record => this._pushRecord(record));
+            this.chart.update('none');
+
+            /* for (const result of results) {
                 this._pushRecord(result)
             }
-            this.update()
+            this.update() */
         },
         _pushRecord(result: SimulationResult) {
+            if (!this.chart?.data?.datasets) return;
+
             const datasets = this.chart.data.datasets
+            const id = this.currentDatasetID;
+
+            if (!datasets[id]) {
+                this.reset();
+                return;
+            }
+
             // add to glucose plot (most recent simulation)
             datasets[this.currentDatasetID - 1].data
                 .push({ x: result.t.valueOf(), y: result.y.Gp })

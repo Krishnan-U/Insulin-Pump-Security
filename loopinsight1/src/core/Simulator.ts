@@ -37,6 +37,8 @@ export default class Simulator {
     public lastRadioGlucose: number | null = null
     /** VULNERABILITY: UDP client */
     protected sensorTransmitter: any;
+    /** holds websocket callback */
+    private onDataCallback: ((data:any) => void) | null = null;
 
     /** array of meals (including announcements) */
     protected meals: Meal[] = []
@@ -188,6 +190,13 @@ export default class Simulator {
     }
 
     /**
+     * for backend-server.ts to connect to
+     */
+    public onData(cb: (data:any) => void) {
+        this.onDataCallback = cb;
+    }
+
+    /**
      * Performs simulation.
      * @returns{ Promise<SimulationResult[]> }
      */
@@ -218,6 +227,10 @@ export default class Simulator {
         // initialize actuator
         this.actuator.reset?.(t, seed + 3, this.solver)
 
+        if (this.actuator) {
+            (this.actuator as any).basalRate = 0.1;
+        }
+        
         // initialize patient model
         this.patient.reset?.(t, seed + 4, this.solver)
 
@@ -268,8 +281,16 @@ export default class Simulator {
                 ]);
 
                 this.sensorTransmitter.send(packet, 9999, 'attacker');
-            } catch (e) {
 
+                // send the data to the GUI via websocket
+                if (this.onDataCallback) {
+                    this.onDataCallback({
+                        timestamp: t,
+                        glucose: wireValue
+                    });
+                }
+            } catch (e) {
+                console.error("Broadcast failed:", e);
             }
 
             // OVERWRITE SENSOR DATA WITH RECEIVED DATA
@@ -330,7 +351,7 @@ export default class Simulator {
             t = this._computeNextTime(t)
 
             // pause for 2s before looping again
-            await sleep(2000)
+            await sleep(10000)
 
         }
 
