@@ -25,6 +25,14 @@ export default <webpack.Configuration>{
         'vue$': 'vue/dist/vue.esm-browser.js',
         // 'vue-i18n': 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js',
     },
+     fallback: {
+      dgram: false,
+      net: false,
+      tls: false,
+      fs: false,
+      path: false,
+      os: false,
+    },
   },
   module: {
     rules: [
@@ -34,7 +42,8 @@ export default <webpack.Configuration>{
           loader: 'ts-loader',
           options: {
             configFile: "tsconfig.json",
-            appendTsSuffixTo: [/\.vue$/]
+            appendTsSuffixTo: [/\.vue$/],
+             transpileOnly: true
           },
         }],
         exclude: /node_modules/

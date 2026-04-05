@@ -21,10 +21,14 @@ This project is created by using the loopinsighT1 insulin pump simulator (found 
 ## Setup
 
 To get started on attempting our challenges please do the following:  
-1.  
-2.  
-3.  
-4.  
+1.  Navigate to loopinsight1 folder: 
+```cd loopinsight1```
+2.  Run and wait a couple mins: 
+```docker compose up --build```
+3.  Leave this terminal open for docker logs or type ```d``` to detach ther terminal from docker.
+4.  Go to ```localhost:8080``` in a browser window to access graphs.
+5.  In a terminal go into the scapy-container to test scripts:
+```docker exec -it attacker bash```
 
 ## Challenge 1
 

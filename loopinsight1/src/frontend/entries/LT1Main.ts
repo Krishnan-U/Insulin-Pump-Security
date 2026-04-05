@@ -4,7 +4,7 @@
  * Distributed under the MIT software license.
  * See https://lt1.org for further information.
  */
-
+import 'chartjs-adapter-luxon'
 import LT1Main from '../LT1Main/LT1Main.vue'
 import createVueApp from '../util/createVueApp.js'
 

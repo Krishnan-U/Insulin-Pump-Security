@@ -28,7 +28,11 @@ import Sensor from '../../types/Sensor.js'
 import Actuator from '../../types/Actuator.js'
 import Exercise from '../../types/Exercise.js'
 import Meal from '../../types/Meal.js'
-// import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
+import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
+import createUvaPadova from '../../core/models/UvaPadova_T1DMS.js'
+import Vettoretti2019 from '../../core/sensors/Vettoretti2019.js'
+import StaticInsulinPump from '../../core/actuators/StaticInsulinPump.js'
+import Oref0 from '../../core/controllers/Oref0.js'
 
 
 // prepare simulator
@@ -79,12 +83,24 @@ export default defineComponent({
     //},
 
     data() {
+        const pump = new StaticInsulinPump()
+        pump.setParameterValues({
+        bias_basal:   0,
+        relerr_basal: 3.74,
+        abserr_basal: 100.13,
+        bias_bolus:   0,
+        relerr_bolus: 2.48,
+        inc_bolus:    0.025,
+        max_basal:    35,
+        inc_basal:    0.025,
+        })
+
         return {
-            patient: {} as Patient,
-            patientProfile: {} as PatientProfile,
-            controller: {} as Controller,
-            sensor: {} as Sensor,
-            actuator: {} as Actuator,
+            patient: new createUvaPadova() as Patient,   // UVA/Padova T1DMS
+            patientProfile:{} as PatientProfile,
+            controller: new Oref0() as Controller,           // OpenAPS oref0
+            sensor: new Vettoretti2019() as Sensor,      // Dexcom G6
+            actuator: pump as Actuator,                    // Medtronic M670G
             meals: [] as Meal[],
             exerciseUnits: [] as Exercise[],
             options: {} as any, // SimulatorOptions,
@@ -133,7 +149,8 @@ export default defineComponent({
     },
 
     methods: {
-        run(): void {
+        async run(): Promise<void> {
+            await this.$nextTick() 
             this.resetCharts()
             this.resetCharts()
             this.liveResults = []
@@ -219,7 +236,11 @@ export default defineComponent({
         },
         resetCharts() {
             for (const chart in this.$refs) {
-                (<any>this.$refs[chart]).reset?.()
+                try {
+                    (<any>this.$refs[chart]).reset?.()
+                } catch (e) {
+                console.warn(`Could not reset ${chart}`, e)
+                }
             }
         },
         propagateSimulationResults(simResults: SimulationResult[]) {
@@ -265,6 +286,10 @@ export default defineComponent({
             <MealTable v-if="options.t0" :t0="options.t0" @mealsChanged="mealsChanged" ref="meals" />
             <ExerciseTable v-if="options.t0" :t0="options.t0" @exercisesChanged="exercisesChanged" />
             <SimulationOptionsConfig @valueChanged="optionsChanged" ref="options" />
+        </div>
+
+        <div style="text-align:center; margin: 1rem;">
+            <input type="button" :value="$t('run')" @click="run" />
         </div>
 
         <div class="box lt1-results" style="width: 100%;">
