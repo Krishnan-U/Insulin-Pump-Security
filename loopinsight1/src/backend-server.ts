@@ -6,7 +6,7 @@ import Simulator from "./core/Simulator.js";
 import UvaPadova_T1DMS from "./core/models/UvaPadova_T1DMS.js";
 import IdealCGM from "./core/sensors/IdealCGM.js";
 import StaticInsulinPump from "./core/actuators/StaticInsulinPump.js";
-import BasalBolus from "./core/controllers/BasalBolus.js";
+import Oref0 from "./core/controllers/Oref0.js";
 
 const httpServer = createServer();
 
@@ -64,7 +64,7 @@ function createConfiguredSimulator(): Simulator {
     s.setPatient(new UvaPadova_T1DMS())
     s.setSensor(new IdealCGM())
     s.setActuator(new StaticInsulinPump())
-    s.setController(new BasalBolus())
+    s.setController(new Oref0())
 
     const startTime = new Date()
     const endTime = new Date(startTime.getTime() + (10 * 60 * 60 * 1000))

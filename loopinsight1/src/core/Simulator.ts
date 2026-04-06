@@ -244,21 +244,12 @@ export default class Simulator {
             // OVERWRITE SENSOR DATA WITH RECEIVED DATA
             if (this.lastRadioGlucose !== null) {
                 s.CGM = this.lastRadioGlucose;
+                (this.sensor as any).output = { ...((this.sensor as any).output), CGM: this.lastRadioGlucose };
+                this.lastRadioGlucose = null;
             }
 
             // BROADCAST GLUCOSE VALUE 
             const wireValue = Math.round(s.CGM || 0);
-
-            if (this.onDataCallback) {
-                this.onDataCallback({
-                    timestamp: t,
-                    glucose: wireValue
-                });
-            }
-
-            if (this.lastRadioGlucose !==  null) {
-                this.lastRadioGlucose = null;
-            }
 
             sTraced = this.sensor.getOutput()
 
@@ -299,6 +290,19 @@ export default class Simulator {
                 log: this.controller.getInternals()
             }
             this.simulationResults.push(result)
+
+            if (this.onDataCallback) {
+                this.onDataCallback({
+                    timestamp: t,
+                    glucose: wireValue,
+                    y: result.y,
+                    s: result.s,
+                    u: result.u,
+                    c: result.c,
+                    a: result.a,
+                    log: result.log
+                })
+            }
 
             // propagate simulation results on the fly, if required
             this.callback?.(result)

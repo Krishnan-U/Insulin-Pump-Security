@@ -172,6 +172,10 @@ export default defineComponent({
             if (datasets[this.currentDatasetID]) datasets[this.currentDatasetID].data = [];
 
             results.forEach(record => this._pushRecord(record));
+            // Ensure live updates are not frozen by a previously locked x-axis max
+            if (this.chart.options?.scales?.x) {
+                this.chart.options.scales.x.max = undefined
+            }
             this.chart.update('none');
 
             /* for (const result of results) {
