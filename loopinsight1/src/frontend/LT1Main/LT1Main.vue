@@ -104,6 +104,7 @@ export default defineComponent({
             meals: [] as Meal[],
             exerciseUnits: [] as Exercise[],
             options: {} as any, // SimulatorOptions,
+            socket: null as any,
             liveResults: [] as SimulationResult[]
         }
     },
@@ -114,14 +115,14 @@ export default defineComponent({
         console.log(`[CTF] Challenge Level: ${level}`)
 
         console.log("Connecting to Backend Bridge...")
-        const socket = io("http://localhost:3000")
+        this.socket = io("http://localhost:3000")
 
-        socket.on("connect", () => {
+        this.socket.on("connect", () => {
             console.log("Connected to GUI!")
         });
 
-        socket.off("PUMP_DATA");
-        socket.on("PUMP_DATA", (data: any) => {
+        this.socket.off("PUMP_DATA");
+        this.socket.on("PUMP_DATA", (data: any) => {
             const currentGlucose = Number(data.glucose);
             const newTimestamp = data.timestamp;
 
@@ -158,7 +159,8 @@ export default defineComponent({
             this.resetCharts()
             this.resetCharts()
             this.liveResults = []
-            console.log("Charts cleared, waiting for data")
+            this.socket?.emit("RESTART_SIM")
+            console.log("Charts cleared, requested simulation restart")
 
             // sim.setPatient(this.getPatient())
             // sim.setController(this.getController())
@@ -314,7 +316,7 @@ export default defineComponent({
 <i18n locale="en">
 {
 	"settings": 	"Settings",
-	"run": 			"run simulation",
+	"run": 			"restart simulation",
 	"results":		"Results",
     "shortcut":     "or press Ctrl+Enter",
 }
@@ -322,7 +324,7 @@ export default defineComponent({
 <i18n locale="de">
 {
 	"settings": 	"Einstellungen",
-	"run": 			"Simulation starten",
+	"run": 			"Simulation neu starten",
 	"results":		"Ergebnisse",
     "shortcut":     "oder Strg+Eingabe drücken"
 }
