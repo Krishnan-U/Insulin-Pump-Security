@@ -8,7 +8,7 @@ sock.bind((UDP_IP, UDP_PORT))
 
 print(f"Listening on port {UDP_PORT}.\n")
 
-while True: 
+while True:
     data, addr = sock.recvfrom(1024)
 
     print(f"Packet caught from {addr[0]}:")
@@ -22,16 +22,7 @@ while True:
         target_uuid = bytes([0x2A, 0x18])
 
         if mac_address == target_mac and gatt_uuid == target_uuid:
-            if glucose_value > 0: 
+            if glucose_value > 0:
                 print(f"Intercepted Glucose Value: {glucose_value} mg/dL")
-            else: 
-                pass
-        
         else:
             print(f"BLE noise from unknown MAC: {mac_address.hex(':')}")
-
-    """ if len(data) >= 4 and data[0] == 0x02 and data[1] == 0x35 and data[2] == 0x2A:
-        glucose_value = data[3]
-        print(f"[+] Blood Glucose: {glucose_value} mg/dL (Raw Hex: {data.hex()})")
-    else:
-        print(f"[-] Unknown network noise: {data.hex()}") """
