@@ -291,7 +291,9 @@ export default defineComponent({
             <h2>{{ $t("results") }}</h2>
             <ChartGlucose ref="chartGlucose" :results="liveResults" />
             <ChartInsulinCarbs ref="chartInsulinCarbs" @selectLog="controllerDataHover" />
-            <ChartControllerOutput ref="chartControllerOutput" />
+            <div style="display:none;">
+                <ChartControllerOutput ref="chartControllerOutput" />
+            </div>
         </div>
     </div>
 </template>
