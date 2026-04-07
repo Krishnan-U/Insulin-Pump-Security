@@ -1,12 +1,13 @@
 import { Server, Socket } from "socket.io";
 import { createServer } from "http";
 import * as dgram from 'dgram';
+import * as crypto from 'crypto';
 import Simulator from "./core/Simulator.js";
 
 import UvaPadova_T1DMS from "./core/models/UvaPadova_T1DMS.js";
 import IdealCGM from "./core/sensors/IdealCGM.js";
 import StaticInsulinPump from "./core/actuators/StaticInsulinPump.js";
-import Oref0 from "./core/controllers/Oref0.js";
+import BasalBolus from "./core/controllers/BasalBolus.js";
 
 const httpServer = createServer();
 
@@ -14,7 +15,10 @@ const io = new Server(httpServer, {
     cors: { origin: "*" }
 });
 
+const AES_KEY = crypto.randomBytes(32);
+
 let currentLevel: 1 | 2 | 3 = 1
+let lastPacketTime: number = 0
 
 function validatePacket(msg: Buffer): { valid: boolean, glucose: number | null, reason?: string } {
     if (msg.length < 9) 
@@ -47,45 +51,40 @@ function validatePacket(msg: Buffer): { valid: boolean, glucose: number | null, 
     }
 
     if (currentLevel === 3) {
-       "temp"
+        if (msg.length !== 41)
+            return { valid: false, glucose: null, reason: "L3 packet incorrect length (expected 41 bytes)" }
+
+        const header = msg.subarray(0,8);
+        const iv = msg.subarray(8, 20);
+        const ciphertext = msg.subarray(20,25);
+        const authTag = msg.subarray(25,41);
+
+        try {
+            const decipher = crypto.createDecipheriv('aes-256-gcm', AES_KEY, iv);
+            decipher.serAAD(header);
+            decipher.setAuthTag(authTag);
+
+            const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+            const glucoseL3 = decrypted.readUInt8(0);
+            const timestamp = decrypted.readUInt32BE(1);
+
+            if (timestamp <= lastPacketTime) {
+                return { valid: false, glucose: null, reason: `Replay attack detected (TS ${timestamp} <= ${lastPacketTime})`};
+
+            }
+            lastPacketTime = timestamp;
+            return { valid: true, glucose: glucoseL3 };
+
+        } catch (e) {
+            return { valid: false, glucose: null, reason: "Decryption failed: tampered payload or bad key"};            
+
+        }
     }
 
     return { valid: true, glucose }
 }
 
 const sensorTransmitter = dgram.createSocket('udp4')
-
-let sim = createConfiguredSimulator()
-let simRunning = false
-
-function createConfiguredSimulator(): Simulator {
-    const s = new Simulator()
-
-    s.setPatient(new UvaPadova_T1DMS())
-    s.setSensor(new IdealCGM())
-    s.setActuator(new StaticInsulinPump())
-    s.setController(new Oref0())
-
-    const startTime = new Date()
-    const endTime = new Date(startTime.getTime() + (10 * 60 * 60 * 1000))
-    s.setOptions({ t0: startTime, tmax: endTime, dt: 5 })
-
-    s.onData((data) => {
-        console.log(`[SIM] Glucose: ${data.glucose} at ${data.timestamp}`)
-
-        const wireValue = Math.max(0, Math.min(255, Math.round(data.glucose)))
-        const packet = Buffer.from([
-            0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
-            0x2A, 0x18,
-            wireValue
-        ])
-        sensorTransmitter.send(packet, 9999, 'attacker')
-
-        io.emit("PUMP_DATA", data)
-    })
-
-    return s
-}
 
 const pumpReceiver = dgram.createSocket('udp4')
 pumpReceiver.on('message', (msg: Buffer) => {
@@ -101,48 +100,56 @@ pumpReceiver.bind(9999, "0.0.0.0", () => {
     console.log('[CTF] UDP receiver listening on port 0.0.0.0:9999')
 })
 
-function startSimulationIfNeeded() {
-    if (simRunning) {
-        return
-    }
+const sim = new Simulator();
 
-    sim = createConfiguredSimulator()
-    console.log("Starting simulation")
-    simRunning = true
+const startTime = new Date();
+const endTime = new Date(startTime.getTime() + (10 * 60 * 60 * 1000));
 
-    void sim.runSimulation()
-        .then(() => {
-            console.log("Simulation finished")
-        })
-        .catch((e) => {
-            console.error("Simulation crashed", e)
-        })
-        .finally(() => {
-            simRunning = false
-            console.log("Simulation stopped; new connections can start it again.")
-        })
-}
+sim.setPatient(new UvaPadova_T1DMS());
+sim.setSensor(new IdealCGM());
+sim.setActuator(new StaticInsulinPump());
+sim.setController(new BasalBolus());
+
+sim.setOptions({
+    t0: startTime,
+    tmax: endTime,
+    dt: 5
+})
+
+sim.onData((data) => {
+    console.log(`[SIM] Glucose: ${data.glucose} at ${data.timestamp}`)
+
+    const wireValue = Math.max(0, Math.min(255, Math.round(data.glucose)))
+    const packet = Buffer.from([
+        0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
+        0x2A, 0x18,
+        wireValue
+    ])
+    sensorTransmitter.send(packet, 9999, 'attacker')
+
+    io.emit("PUMP_DATA", data)
+})
+
+let simRunning = false;
 
 io.on("connection", (socket: Socket) => {
-    console.log("GUI connected via WebSocket")
+console.log("GUI connected via WebSocket")
 
     socket.on("SET_LEVEL", (data: { level: 1 | 2 | 3 }) => {
         currentLevel = data.level
+        lastPacketTime = 0
         console.log(`[CTF] Level set to ${currentLevel}`)
     })
 
-    socket.on("RESTART_SIM", () => {
-        if (simRunning) {
-            console.log("[CTF] Restart requested, but simulation is already running.")
-            return
-        }
-
-        console.log("[CTF] Manual restart requested from GUI.")
-        startSimulationIfNeeded()
-    })
-
     if (!simRunning) {
-        startSimulationIfNeeded()
+        console.log("Starting simulation")
+        simRunning = true
+        try {
+            sim.runSimulation()
+        } catch (e) {
+            console.error("Simulation crashed", e)
+            simRunning = false
+        }
     } else {
         console.log("GUI reconnected, simulation already running.")
     }
