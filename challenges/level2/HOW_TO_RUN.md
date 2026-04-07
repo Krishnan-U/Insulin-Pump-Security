@@ -13,3 +13,15 @@ docker compose up --build
 ```text
 http://localhost:8080
 ```
+
+4. Open a second terminal (in the repository root), then open a shell in the attacker container:
+
+```bash
+docker exec -it scapy-container bash
+```
+
+5. Run the Level 2 injector from inside the attacker container:
+
+```bash
+python /challenges/level2/level2_injector.py
+```
