@@ -269,16 +269,6 @@ export default class Simulator {
                 delete c.ibolus
             }
 
-            // glucose-reactive correction: increase insulin when glucose is elevated
-            const glucoseNow = s.CGM ?? wireValue
-            const TARGET_BG = 120
-            const CORRECTION_THRESHOLD = 180
-            const CORRECTION_FACTOR = 50
-            if (glucoseNow > CORRECTION_THRESHOLD) {
-                const correction = (glucoseNow - TARGET_BG) / CORRECTION_FACTOR
-                c.ibolus = (c.ibolus ?? 0) + correction
-            }
-
             // update actuator
             // TODO: make sure that actuator always processes a bolus, if present
             medication = this.actuator.update(t, c)
