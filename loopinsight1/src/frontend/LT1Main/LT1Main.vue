@@ -114,6 +114,8 @@ export default defineComponent({
 
         this.socket.on("connect", () => {
             console.log("Connected to GUI!")
+            this.socket.emit("SET_LEVEL", { level })
+            console.log(`[CTF] Sent SET_LEVEL: ${level}`)
         });
 
         this.socket.off("PUMP_DATA");
