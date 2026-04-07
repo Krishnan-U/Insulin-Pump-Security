@@ -20,8 +20,8 @@ http://localhost:8080
 docker exec -it scapy-container bash
 ```
 
-5. Run the Level 2 injector from inside the attacker container:
+5. Run the challenge files as needed in this container using:
 
 ```bash
-python /challenges/level2/level2_injector.py
+python /challenges/level2/"insert_filename_here"
 ```

@@ -38,7 +38,7 @@ This repository follows the course submission layout:
 - `challenges/level2` - partially protected version (bypassable)
 - `challenges/level3` - protected version (not vulnerable)
 - `writeups/level1` and `writeups/level2` - exploit write-ups
-- `presentation` - presentation assets and/or links
+- `writeups/presentation` - presentation assets and/or links
 
 `loopinsight1` contains the shared simulator application used by all challenge levels.
 
