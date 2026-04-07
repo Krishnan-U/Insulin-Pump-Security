@@ -28,15 +28,10 @@ import Sensor from '../../types/Sensor.js'
 import Actuator from '../../types/Actuator.js'
 import Exercise from '../../types/Exercise.js'
 import Meal from '../../types/Meal.js'
-//import Simulator, { SimulatorOptions } from '../../core/Simulator.js'
 import createUvaPadova from '../../core/models/UvaPadova_T1DMS.js'
 import Vettoretti2019 from '../../core/sensors/Vettoretti2019.js'
 import StaticInsulinPump from '../../core/actuators/StaticInsulinPump.js'
 import Oref0 from '../../core/controllers/Oref0.js'
-
-
-// prepare simulator
-// const sim = new Simulator()
 
 export default defineComponent({
 
@@ -104,6 +99,7 @@ export default defineComponent({
             meals: [] as Meal[],
             exerciseUnits: [] as Exercise[],
             options: {} as any, // SimulatorOptions,
+            socket: null as any,
             liveResults: [] as SimulationResult[]
         }
     },
@@ -114,34 +110,39 @@ export default defineComponent({
         console.log(`[CTF] Challenge Level: ${level}`)
 
         console.log("Connecting to Backend Bridge...")
-        const socket = io("http://localhost:3000")
+        this.socket = io("http://localhost:3000")
 
-        socket.on("connect", () => {
+        this.socket.on("connect", () => {
             console.log("Connected to GUI!")
         });
 
-        socket.off("PUMP_DATA");
-        socket.on("PUMP_DATA", (data: any) => {
+        this.socket.off("PUMP_DATA");
+        this.socket.on("PUMP_DATA", (data: any) => {
             const currentGlucose = Number(data.glucose);
-            const newTimestamp = data.timestamp;
+            const timestamp = new Date(data.timestamp);
+            const newTimestampMs = timestamp.valueOf();
 
             if (this.liveResults.length > 0 && 
-                newTimestamp < this.liveResults[this.liveResults.length - 1].t.valueOf()) {
+                newTimestampMs < this.liveResults[this.liveResults.length - 1].t.valueOf()) {
                     console.log("Clearing chart");
                     this.liveResults = [];
-                    (this.$refs.chartGlucose as any).reset();
+                    this.resetCharts();
                 }
 
             console.log(`Frontend caught glucose value: ${currentGlucose} mg/dL`);
 
             const resultPoint: SimulationResult = {
-                t: new Date(data.timestamp), // Time
-                y: { 
-                    Gp: currentGlucose, 
+                t: timestamp,
+                y: {
+                    Gp: currentGlucose,
                     CGM: currentGlucose
-                 }, 
-                s: { CGM: currentGlucose },   // The Chart component looks for y.CGM
-                x: {}, u: {}, c: {}, a: {} 
+                },
+                s: { CGM: currentGlucose },
+                x: {},
+                u: data.u || {},
+                c: data.c || {},
+                a: data.a || {},
+                log: data.log
             };
             this.liveResults.push(resultPoint)
 
@@ -156,22 +157,9 @@ export default defineComponent({
         async run(): Promise<void> {
             await this.$nextTick() 
             this.resetCharts()
-            this.resetCharts()
             this.liveResults = []
-            console.log("Charts cleared, waiting for data")
-
-            // sim.setPatient(this.getPatient())
-            // sim.setController(this.getController())
-            // sim.setMeals(this.getMeals())
-            // sim.setExerciseUnits(this.getExerciseUnits())
-            // sim.setOptions(this.getOptions())
-            // sim.setSensor(this.getSensor())
-            // sim.setActuator(this.getActuator())
-            // sim.runSimulation()
-
-            // propagate results to charts
-            //const results = sim.getSimulationResults()
-            //this.propagateSimulationResults(results)
+            this.socket?.emit("RESTART_SIM")
+            console.log("Charts cleared, requested simulation restart")
         },
         getController(): Controller {
             return <Controller>toRaw(this.controller)
@@ -257,7 +245,8 @@ export default defineComponent({
 
             const chartInsulinCarbs = this.$refs.chartInsulinCarbs as any;
             if (chartInsulinCarbs && typeof chartInsulinCarbs.setSimulationResults === 'function') {
-                chartInsulinCarbs.setSimulationResults(simResults);
+                const latestResult = simResults.at(-1)
+                chartInsulinCarbs.setSimulationResults(latestResult ? [latestResult] : []);
             }
 
             /* for (const chart in this.$refs) {
@@ -314,7 +303,7 @@ export default defineComponent({
 <i18n locale="en">
 {
 	"settings": 	"Settings",
-	"run": 			"run simulation",
+	"run": 			"restart simulation",
 	"results":		"Results",
     "shortcut":     "or press Ctrl+Enter",
 }
@@ -322,7 +311,7 @@ export default defineComponent({
 <i18n locale="de">
 {
 	"settings": 	"Einstellungen",
-	"run": 			"Simulation starten",
+	"run": 			"Simulation neu starten",
 	"results":		"Ergebnisse",
     "shortcut":     "oder Strg+Eingabe drücken"
 }
