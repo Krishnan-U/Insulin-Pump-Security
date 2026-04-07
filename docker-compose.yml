@@ -5,7 +5,8 @@ services:
     tty: true
     command: sleep infinity
     volumes: 
-      - ./exploit_scripts:/exploit_scripts
+      - ./challenges:/challenges
+      - ./tools:/tools
     networks:
       - insulin-net
     cap_add:

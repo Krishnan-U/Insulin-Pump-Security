@@ -1,4 +1,4 @@
-# CSCI 3540U Independent Study Project: Insulin Pump Vulnerabilties
+# CSCI 3540U Independent Study Project: Insulin Pump Vulnerabilities
 
 ## Student Information
 
@@ -12,26 +12,48 @@
 
 ## Project Overview
 
-For this project we will be exploting vulnerabilties in an insulin pump. The purpose is to demonstrate possible vulnerabilties newer insulin pumps can have due to their connection to wi-fi/bluetooth. 
+For this project, we exploit vulnerabilities in an insulin pump simulator. The goal is to demonstrate security weaknesses that connected insulin pumps may have due to wireless communication (Wi-Fi/Bluetooth).
 
 ### How we do it
 
-This project is created by using the loopinsighT1 insulin pump simulator (found at lt1.org) and will use the library scapy which is used for bluetooth connections. 
+This project uses the LoopInsighT1 insulin pump simulator (available at `lt1.org`) and Scapy-based scripts for packet-level attack testing.
 
 ## Setup
 
-To get started on attempting our challenges please do the following:  
-1.  Navigate to loopinsight1 folder: 
-```cd loopinsight1```
-2.  Run and wait a couple mins: 
+To get started with the challenges:
+1.  From the repository root, run and wait a couple mins: 
 ```docker compose up --build```
-3.  Leave this terminal open for docker logs or type ```d``` to detach ther terminal from docker.
+2.  Keep this terminal running (it shows container logs).
+3.  Open a second terminal in the same repository directory.
 4.  Go to ```localhost:8080``` in a browser window to access graphs.
-5.  In a terminal go into the scapy-container to test scripts:
-```docker exec -it attacker bash```
+5.  In the second terminal, open a shell in the attacker container:
+```docker exec -it scapy-container bash```
+6.  Use the level-specific `HOW_TO_RUN.md` files in `challenges/level1`, `challenges/level2`, and `challenges/level3` for exact run steps.
+
+## Assignment Folder Structure
+
+This repository follows the course submission layout:
+
+- `challenges/level1` - vulnerable version (no protections)
+- `challenges/level2` - partially protected version (bypassable)
+- `challenges/level3` - protected version (not vulnerable)
+- `writeups/level1` and `writeups/level2` - exploit write-ups
+- `presentation` - presentation assets and/or links
+
+`loopinsight1` contains the shared simulator application used by all challenge levels.
+
+## Challenge Navigation
+
+Each challenge directory includes a `HOW_TO_RUN.md` file with the launch command(s) for that level.
 
 ## Challenge 1
 
+Level 1 injector is `challenges/level1/level1_injector.py`.
+
 ## Challenge 2
 
+Reserved for Level 2 artifacts and exploit/write-up materials.
+
 ## Challenge 3
+
+Reserved for Level 3 hardened artifacts and verification notes.
