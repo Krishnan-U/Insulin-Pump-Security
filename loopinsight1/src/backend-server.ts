@@ -17,7 +17,7 @@ const io = new Server(httpServer, {
 
 const AES_KEY = crypto.randomBytes(32);
 
-let currentLevel: 1 | 2 | 3 = 1
+let currentLevel: 1 | 2 | 3 = 2
 let lastPacketTime: number = 0
 
 function validatePacket(msg: Buffer): { valid: boolean, glucose: number | null, reason?: string } {
@@ -61,7 +61,7 @@ function validatePacket(msg: Buffer): { valid: boolean, glucose: number | null, 
 
         try {
             const decipher = crypto.createDecipheriv('aes-256-gcm', AES_KEY, iv);
-            decipher.serAAD(header);
+            decipher.setAAD(header);
             decipher.setAuthTag(authTag);
 
             const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
