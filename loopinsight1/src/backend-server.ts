@@ -100,37 +100,71 @@ pumpReceiver.bind(9999, "0.0.0.0", () => {
     console.log('[CTF] UDP receiver listening on port 0.0.0.0:9999')
 })
 
-const sim = new Simulator();
+function createConfiguredSimulator(): Simulator {
+    const s = new Simulator()
+    const startTime = new Date()
+    const endTime = new Date(startTime.getTime() + (10 * 60 * 60 * 1000))
 
-const startTime = new Date();
-const endTime = new Date(startTime.getTime() + (10 * 60 * 60 * 1000));
+    s.setPatient(new UvaPadova_T1DMS())
+    s.setSensor(new IdealCGM())
+    s.setActuator(new StaticInsulinPump())
+    s.setController(new Oref0())
 
-sim.setPatient(new UvaPadova_T1DMS());
-sim.setSensor(new IdealCGM());
-sim.setActuator(new StaticInsulinPump());
-sim.setController(new Oref0());
+    s.setOptions({
+        t0: startTime,
+        tmax: endTime,
+        dt: 5
+    })
 
-sim.setOptions({
-    t0: startTime,
-    tmax: endTime,
-    dt: 5
-})
+    s.onData((data) => {
+        console.log(`[SIM] Glucose: ${data.glucose} at ${data.timestamp}`)
 
-sim.onData((data) => {
-    console.log(`[SIM] Glucose: ${data.glucose} at ${data.timestamp}`)
+        const wireValue = Math.max(0, Math.min(255, Math.round(data.glucose)))
+        const packet = Buffer.from([
+            0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
+            0x2A, 0x18,
+            wireValue
+        ])
+        sensorTransmitter.send(packet, 9999, 'attacker')
 
-    const wireValue = Math.max(0, Math.min(255, Math.round(data.glucose)))
-    const packet = Buffer.from([
-        0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
-        0x2A, 0x18,
-        wireValue
-    ])
-    sensorTransmitter.send(packet, 9999, 'attacker')
+        io.emit("PUMP_DATA", data)
+    })
 
-    io.emit("PUMP_DATA", data)
-})
+    return s
+}
 
-let simRunning = false;
+let sim = createConfiguredSimulator()
+let simRunning = false
+let restartRequested = false
+
+async function startSimulation(): Promise<void> {
+    if (simRunning) return
+    simRunning = true
+    restartRequested = false
+    sim = createConfiguredSimulator()
+    lastPacketTime = 0
+
+    try {
+        await sim.runSimulation()
+    } catch (e) {
+        console.error("Simulation crashed", e)
+    } finally {
+        simRunning = false
+        if (restartRequested) {
+            restartRequested = false
+            void startSimulation()
+        }
+    }
+}
+
+function requestRestart(reason: string): void {
+    console.log(`[SIM] Restart requested: ${reason}`)
+    restartRequested = true
+    sim.stopSimulation()
+    if (!simRunning) {
+        void startSimulation()
+    }
+}
 
 io.on("connection", (socket: Socket) => {
 console.log("GUI connected via WebSocket")
@@ -139,17 +173,16 @@ console.log("GUI connected via WebSocket")
         currentLevel = data.level
         lastPacketTime = 0
         console.log(`[CTF] Level set to ${currentLevel}`)
+        requestRestart(`level changed to ${currentLevel}`)
+    })
+
+    socket.on("RESTART_SIM", () => {
+        requestRestart("frontend button")
     })
 
     if (!simRunning) {
         console.log("Starting simulation")
-        simRunning = true
-        try {
-            sim.runSimulation()
-        } catch (e) {
-            console.error("Simulation crashed", e)
-            simRunning = false
-        }
+        void startSimulation()
     } else {
         console.log("GUI reconnected, simulation already running.")
     }

@@ -57,6 +57,8 @@ export default class Simulator {
     protected callback: (r: SimulationResult) => void = () => {}
     /** ode solver */
     protected solver: Solver = new SolverRK1_2()
+    /** stop flag for early termination */
+    protected stopRequested = false
 
     /**
      * Set virtual patient model
@@ -174,6 +176,7 @@ export default class Simulator {
      * @returns{ Promise<SimulationResult[]> }
      */
     async runSimulation(): Promise<SimulationResult[]> {
+        this.stopRequested = false
 
         /** initial time of simulation */
         let t: Date = this.options.t0 ?? new Date(Date.now())
@@ -224,7 +227,7 @@ export default class Simulator {
         let u = {} as PatientInput
 
         // start simulation
-        while (t <= tmax) {
+        while (t <= tmax && !this.stopRequested) {
 
             // update virtual patient
             this.patient.update(t, (t: Date) => {
@@ -321,6 +324,11 @@ export default class Simulator {
         }
 
         return this.simulationResults
+    }
+
+    /** Request graceful simulation stop at next loop iteration. */
+    stopSimulation(): void {
+        this.stopRequested = true
     }
 
     /**
