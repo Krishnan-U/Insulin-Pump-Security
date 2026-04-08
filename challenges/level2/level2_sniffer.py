@@ -11,19 +11,27 @@ print(f"Listening on port {UDP_PORT}.\n")
 while True:
     data, addr = sock.recvfrom(1024)
 
-    print(f"Packet caught from {addr[0]}:")
+    print(f"\nPacket caught from {addr[0]}:")
+    print(f"Raw hex bytes: {data.hex()}") 
 
-    if len(data) >= 9:
-        mac_address = data[0:6]
-        gatt_uuid = data[6:8]
-        glucose_value = data[8]
+    if len(data) < 10:
+        continue
 
-        target_mac = bytes([0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF])
-        target_uuid = bytes([0x2A, 0x18])
+    received_checksum = data[9]
+    checksum = 0
+    for b in data[:9]:
+        checksum ^= b
 
-        if mac_address == target_mac and gatt_uuid == target_uuid:
-            if glucose_value > 0:
-                print(f"Intercepted Glucose Value: {glucose_value} mg/dL")
-                print(f"Raw hex bytes: {data.hex()}")
-        else:
-            print(f"BLE noise from unknown MAC: {mac_address.hex(':')}")
+    if checksum != received_checksum:
+        print("Rejected (Level 2): Checksum mismatch")
+        continue
+
+    mac_address = data[0:6]
+    gatt_uuid = data[6:8]
+    glucose_value = data[8]
+
+    target_mac = bytes([0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF])
+    target_uuid = bytes([0x2A, 0x18])
+
+    if mac_address == target_mac and gatt_uuid == target_uuid:
+        print("Valid Level 2 packet")
