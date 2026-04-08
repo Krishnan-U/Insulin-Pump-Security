@@ -118,8 +118,6 @@ function createConfiguredSimulator(): Simulator {
     })
 
     s.onData((data) => {
-        console.log(`[SIM] Glucose: ${data.glucose} at ${data.timestamp}`)
-
         const wireValue = Math.max(0, Math.min(255, Math.round(data.glucose)))
         const packet = Buffer.from([
             0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
