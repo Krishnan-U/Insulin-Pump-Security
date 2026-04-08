@@ -102,7 +102,8 @@ pumpReceiver.bind(9999, "0.0.0.0", () => {
 
 function createConfiguredSimulator(): Simulator {
     const s = new Simulator()
-    const startTime = new Date()
+    const FIVE_MIN_MS = 5 * 60 * 1000
+    const startTime = new Date(Math.ceil(Date.now() / FIVE_MIN_MS) * FIVE_MIN_MS)
     const endTime = new Date(startTime.getTime() + (10 * 60 * 60 * 1000))
 
     s.setPatient(new UvaPadova_T1DMS())

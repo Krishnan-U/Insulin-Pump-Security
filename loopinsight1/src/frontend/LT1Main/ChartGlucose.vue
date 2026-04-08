@@ -195,13 +195,16 @@ export default defineComponent({
             }
 
             // add to glucose plot (most recent simulation)
-            datasets[this.currentDatasetID - 1].data
-                .push({ x: result.t.valueOf(), y: result.y.Gp })
-            if (typeof result.s.CGM !== "undefined") {
+            const gp = result.y.Gp
+            if (gp > 0) {
+                datasets[this.currentDatasetID - 1].data
+                    .push({ x: result.t.valueOf(), y: gp })
+            }
+            if (typeof result.s.CGM !== "undefined" && result.s.CGM > 0) {
                 datasets[this.currentDatasetID].data
                     .push({ x: result.t.valueOf(), y: result.s.CGM })
             }
-            else if (typeof result.s.SMBG !== "undefined") {
+            else if (typeof result.s.SMBG !== "undefined" && result.s.SMBG > 0) {
                 datasets[this.currentDatasetID].data
                     .push({ x: result.t.valueOf(), y: result.s.SMBG })
             }

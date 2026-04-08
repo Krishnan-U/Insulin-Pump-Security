@@ -252,7 +252,7 @@ export default class Simulator {
             }
 
             // BROADCAST GLUCOSE VALUE 
-            const wireValue = Math.round(s.CGM || 0);
+            const wireValue = Math.round(s.CGM ?? y.Gp ?? 0);
 
             sTraced = this.sensor.getOutput()
 
