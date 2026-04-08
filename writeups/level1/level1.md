@@ -1,5 +1,7 @@
 ## Level 1 Write-up
 
+This Man-in-the-Middle attack assumes you have already gained access to the patient's glucose data, which is commonly shared via link with friends and family, and can be intercepted this way.  You know you are close by this person and can 'sniff' for BLE signals in order to intercept and change the glucose value that their insulin pump reports, triggering a potentially harmful insulin bolus. 
+
 The first step is to run the sniffer.py file in our attacker container. It found in the level1 challenge folder using `python /challenges/level1/level1_sniffer.py`. 
 There are a few methods of finding the server host and its necessary information, but for the purposes of this challenge we have this file ready to run for the user to find all relevant information.
 
