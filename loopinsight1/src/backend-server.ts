@@ -93,7 +93,7 @@ pumpReceiver.on('message', (msg: Buffer) => {
         console.log(`[CTF L${currentLevel}] Valid packet: glucose=${result.glucose}`)
         sim.lastRadioGlucose = result.glucose
     } else {
-        console.warn(`[CTF L${currentLevel}] Rejected: ${result.reason}`)
+        console.log(`[CTF L${currentLevel}] Rejected: ${result.reason}`)
     }
 })
 pumpReceiver.bind(9999, "0.0.0.0", () => {

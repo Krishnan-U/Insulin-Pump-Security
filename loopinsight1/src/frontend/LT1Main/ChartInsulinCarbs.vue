@@ -255,7 +255,7 @@ export default defineComponent({
 
 <i18n locale="en">
 {
-	"title":		"Insulin dosage only",
+	"title":		"Insulin dosage",
 	"iir":			"insulin infusion rate in U/h",
 	"ibolus":		"insulin bolus in U",
     "pumpoutput":   "insulin pump output in U/h",
@@ -267,7 +267,7 @@ export default defineComponent({
 </i18n>
 <i18n locale="de">
 {
-	"title": 		"Nur Insulindosierung",
+	"title": 		"Insulindosierung",
 	"iir":			"Insulinrate in U/h",
 	"ibolus":		"Insulinbolus in U",
     "pumpoutput":   "Insulinabgabe der Pumpe in U/h",
