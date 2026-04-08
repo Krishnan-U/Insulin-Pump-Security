@@ -24,5 +24,6 @@ while True:
         if mac_address == target_mac and gatt_uuid == target_uuid:
             if glucose_value > 0:
                 print(f"Intercepted Glucose Value: {glucose_value} mg/dL")
+                print(f"Raw hex bytes: {data.hex()}")
         else:
             print(f"BLE noise from unknown MAC: {mac_address.hex(':')}")

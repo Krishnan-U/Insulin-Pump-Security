@@ -1,14 +1,14 @@
 import socket
 import time
 
-PUMP_IP = "insulin-pump-simulator"
+PUMP_IP = "127.0.0.1"
 PUMP_PORT = 9999
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 mac_address = [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF]
 gatt_uuid = [0x2A, 0x18]
-data_payload = [0xFF]
+data_payload = [0xFA]
 
 ble_frame = bytearray(mac_address + gatt_uuid + data_payload)
 
