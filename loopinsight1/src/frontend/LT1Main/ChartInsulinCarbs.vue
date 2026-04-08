@@ -86,7 +86,8 @@ export default defineComponent({
                                 label: this.$t("totalmeal"),
                                 borderColor: colors['THUAnthrazit'],
                                 backgroundColor: colors['THUDarkBlue'],
-                                radius: 10, pointStyle: "triangle"
+                                radius: 10, pointStyle: "triangle",
+                                hidden: true,
                             },
                             <ChartDatasetCustomTypesPerDataset>{
                                 type: "line",
@@ -94,7 +95,8 @@ export default defineComponent({
                                 yAxisID: 'yG',
                                 label: this.$t("carbspermin"),
                                 borderColor: colors['THUDarkBlue'],
-                                stepped: "before"
+                                stepped: "before",
+                                hidden: true,
                             },
                             <ChartDatasetCustomTypesPerDataset>{
                                 type: "line",
@@ -102,7 +104,8 @@ export default defineComponent({
                                 yAxisID: 'yEx',
                                 label: this.$t("exIntensity"),
                                 borderColor: colors['THULightGray'],
-                                stepped: "before"
+                                stepped: "before",
+                                hidden: true,
                             },
                             <ChartDatasetCustomTypesPerDataset>{
                                 type: "line",
@@ -223,8 +226,8 @@ export default defineComponent({
                 this.controllerOutput.push({ t, log })
             }
             datasets[3].data.push({ x: t.valueOf(), y: u.meal || NaN })
-            datasets[4].data.push({ x: t.valueOf(), y: u.carbs || 0 })
-            datasets[5].data.push({ x: t.valueOf(), y: u.exercise || 0 })
+            datasets[4].data.push({ x: t.valueOf(), y: (u.carbs || 0) > 0 ? (u.carbs as number) : NaN })
+            datasets[5].data.push({ x: t.valueOf(), y: (u.exercise || 0) > 0 ? (u.exercise as number) : NaN })
             datasets[6].data.push({ x: t.valueOf(), y: ((u.iir ?? 0) > 10 ? NaN : (u.iir ?? 0)) as number })
         },
         update() {
