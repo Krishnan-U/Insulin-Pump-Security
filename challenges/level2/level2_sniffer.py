@@ -15,6 +15,7 @@ while True:
     print(f"Raw hex bytes: {data.hex()}") 
 
     if len(data) < 10:
+        print("Checksum not correct")
         continue
 
     received_checksum = data[9]
