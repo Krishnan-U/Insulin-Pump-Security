@@ -1,14 +1,19 @@
+#The goal is to spike the glucose levels of the insulin pump
+#This challenge can be solved by filling each empty variable with the correct input
+
 import socket
 import time
 
 PUMP_IP = "127.0.0.1"
-PUMP_PORT = 9999
+PUMP_PORT = 
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
-mac_address = [0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF]
-gatt_uuid = [0x2A, 0x18]
-data_payload = [0xFA]
+#Hint: The total byte length of all variables is 9
+
+mac_address = []
+gatt_uuid = []
+data_payload = []
 
 ble_frame = bytearray(mac_address + gatt_uuid + data_payload)
 
