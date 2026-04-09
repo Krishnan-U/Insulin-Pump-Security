@@ -5,7 +5,7 @@
 | #  | Full Name            | GitHub Username |
 | -- | -------------------- | --------------- |
 | 1  | Marian Waffle        | marianwaffle      |
-| 2  | Krishnan Uthayashangar       | KrishnanU15       |
+| 2  | Krishnan Uthayashangar       | Krishnan-U       |
 | 3  | Mohammed Abdulaziz        | Mohammed-abdulaziz      |
 | 4  | Marc Vasile        | Marc-V10       |
 | 5  | Dylan Sharon        | Dylan10101023       |
@@ -48,12 +48,17 @@ Each challenge directory includes a `HOW_TO_RUN.md` file with the launch command
 
 ## Challenge 1
 
-Level 1 injector is `challenges/level1/level1_injector.py`.
+Raw UDP, no safeguards. Inject a false glucose reading using Scapy.
+
+Level 1 can be found in /challenges/level1
 
 ## Challenge 2
 
-Reserved for Level 2 artifacts and exploit/write-up materials.
+XOR checksum validation. Create a valid script with safeguards in place.
+
+Level 2 can be found in /challenges/level2
 
 ## Challenge 3
+AES-GCM encryption with replay protection. Scripts can not be injected.
 
-Reserved for Level 3 hardened artifacts and verification notes.
+Level 3 can be found in /challenges/level3
