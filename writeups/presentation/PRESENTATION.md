@@ -1,7 +1,7 @@
 ## Presentation Materials
 
-<video src="Exploiting_Simulated_Insulin_Pump.mp4" width=100% controls>
-  text
+<video src="Exploiting_Simulated_Insulin_Pump.mp4" width="100%" controls>
+  Video is not playing
 </video>
 
 Introduction to the specific vulerability (or vulnerabilities) present in the challenge - `Krishnan Uthayashangar`
