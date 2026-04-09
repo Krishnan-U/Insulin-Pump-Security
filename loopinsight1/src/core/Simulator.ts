@@ -57,6 +57,8 @@ export default class Simulator {
     protected callback: (r: SimulationResult) => void = () => {}
     /** ode solver */
     protected solver: Solver = new SolverRK1_2()
+    /** stop flag for early termination */
+    protected stopRequested = false
 
     /**
      * Set virtual patient model
@@ -174,6 +176,7 @@ export default class Simulator {
      * @returns{ Promise<SimulationResult[]> }
      */
     async runSimulation(): Promise<SimulationResult[]> {
+        this.stopRequested = false
 
         /** initial time of simulation */
         let t: Date = this.options.t0 ?? new Date(Date.now())
@@ -224,7 +227,7 @@ export default class Simulator {
         let u = {} as PatientInput
 
         // start simulation
-        while (t <= tmax) {
+        while (t <= tmax && !this.stopRequested) {
 
             // update virtual patient
             this.patient.update(t, (t: Date) => {
@@ -249,7 +252,7 @@ export default class Simulator {
             }
 
             // BROADCAST GLUCOSE VALUE 
-            const wireValue = Math.round(s.CGM || 0);
+            const wireValue = Math.round(s.CGM ?? y.Gp ?? 0);
 
             sTraced = this.sensor.getOutput()
 
@@ -267,16 +270,6 @@ export default class Simulator {
             }
             else {
                 delete c.ibolus
-            }
-
-            // glucose-reactive correction: increase insulin when glucose is elevated
-            const glucoseNow = s.CGM ?? wireValue
-            const TARGET_BG = 120
-            const CORRECTION_THRESHOLD = 180
-            const CORRECTION_FACTOR = 50
-            if (glucoseNow > CORRECTION_THRESHOLD) {
-                const correction = (glucoseNow - TARGET_BG) / CORRECTION_FACTOR
-                c.ibolus = (c.ibolus ?? 0) + correction
             }
 
             // update actuator
@@ -331,6 +324,11 @@ export default class Simulator {
         }
 
         return this.simulationResults
+    }
+
+    /** Request graceful simulation stop at next loop iteration. */
+    stopSimulation(): void {
+        this.stopRequested = true
     }
 
     /**
